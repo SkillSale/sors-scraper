@@ -90,6 +90,10 @@ async function main() {
 
   const records = parseWarmupRecords(html);
   console.log(`→ ${records.length} fiches dans le CMS (page agenda)`);
+  if (!records.length) {
+    console.error("⚠ 0 fiche CMS : la structure du site a peut-être changé (lance --dump)");
+    process.exit(1);
+  }
 
   const venues = await loadVenues();
   const venueCache = new Map();
@@ -101,6 +105,11 @@ async function main() {
     if (p) payload.push(p);
   }
   console.log(`→ ${payload.length} événements dans l'horizon ${DAYS}j`);
+  if (!payload.length) {
+    const dates = records.map(r => (r.date ?? "").slice(0, 10)).filter(Boolean).sort();
+    console.log(`✓ rien à importer (${records.length} fiches hors horizon, prochain : ${dates[0] ?? "?"})`);
+    return;
+  }
   await importEvents(SOURCE, payload);
 }
 

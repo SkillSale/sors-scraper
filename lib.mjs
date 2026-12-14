@@ -112,8 +112,9 @@ export async function loadVenues() {
 export async function importEvents(source, payload, horizonDays = DAYS) {
   if (DRY) { console.log(JSON.stringify(payload.slice(0, 3), null, 2)); return null; }
   if (!payload.length) {
-    console.error("⚠ 0 événement : la structure du site a peut-être changé (lance --dump)");
-    process.exit(1);
+    // Agenda calme ≠ structure cassée : le scraper doit exit(1) lui-même si 0 fiche brute.
+    console.log("✓ rien à importer (0 événement dans l'horizon)");
+    return null;
   }
   const total = {};
   for (let i = 0; i < payload.length; i += 50) {
